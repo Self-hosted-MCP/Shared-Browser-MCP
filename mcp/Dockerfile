@@ -3,6 +3,8 @@
 FROM python:3.14-slim-bookworm@sha256:945c2676dc2b18e0c1f16879244122c57c0ffede60006bf3df159c507a31bcae
 COPY --from=ghcr.io/astral-sh/uv:0.11.19 /uv /bin/uv
 WORKDIR /app
+# Playwright's Node driver needs libatomic (missing from the slim image since playwright 1.65).
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-install-project --no-dev
 COPY src ./src
